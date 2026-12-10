@@ -15,8 +15,8 @@ kotlin {
     jvmToolchain(21)
 
     compilerOptions {
-        apiVersion = KotlinVersion.KOTLIN_2_4
-        languageVersion = KotlinVersion.KOTLIN_2_4
+        apiVersion = KotlinVersion.KOTLIN_2_5
+        languageVersion = KotlinVersion.KOTLIN_2_5
     }
 }
 

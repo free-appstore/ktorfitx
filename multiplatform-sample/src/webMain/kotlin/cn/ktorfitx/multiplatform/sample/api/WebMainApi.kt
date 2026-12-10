@@ -7,11 +7,11 @@ import cn.ktorfitx.multiplatform.sample.http.defaultKtorfitx
 
 @Api
 interface WebMainApi {
-	
-	@GET("test01")
-	suspend fun test01(): String
+
+    @GET("test01")
+    suspend fun test01(): String
 }
 
 suspend fun useWebMainApi() {
-	defaultKtorfitx.webMainApi.test01()
+    defaultKtorfitx.webMainApi.test01()
 }

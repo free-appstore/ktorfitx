@@ -1,6 +1,6 @@
 package cn.ktorfitx.server.ksp.kotlinpoet
 
-import cn.ktorfitx.common.ksp.util.builders.fileSpecBuilder
+import cn.ktorfitx.common.ksp.util.localFileSpecBuilder
 import cn.ktorfitx.server.ksp.constants.PackageNames
 import cn.ktorfitx.server.ksp.constants.TypeNames
 import cn.ktorfitx.server.ksp.model.*
@@ -28,7 +28,7 @@ internal class RouteCodeBlock(
 	private fun CodeBlock.Builder.addPrincipalsCodeBlock() {
 		val principalModels = funModel.principalModels
 		if (principalModels.isEmpty()) return
-		fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_AUTH, "principal")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_AUTH, "principal")
 		principalModels.forEach {
 			val nullSafety = if (it.isNullable) "" else "!!"
 			if (it.provider != null) {
@@ -48,7 +48,7 @@ internal class RouteCodeBlock(
 			when {
 				it.isNullable -> addStatement("val %N = %L[%S]", it.varName, varName, it.name)
 				else -> {
-					fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_UTIL, "getOrFail")
+					localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_UTIL, "getOrFail")
 					if (it.typeName == TypeNames.String) {
 						addStatement("val %N = %N.getOrFail(%S)", it.varName, varName, it.name)
 					} else {
@@ -65,7 +65,7 @@ internal class RouteCodeBlock(
 		val isWebSocket = funModel.routeModel !is HttpRequestModel
 		val varName = getVarName(if (isWebSocket) "parameters" else "pathParameters")
 		addStatement("val %N = this.call.%N", varName, if (isWebSocket) "parameters" else "pathParameters")
-		fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_UTIL, "getOrFail")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_UTIL, "getOrFail")
 		pathModels.forEach {
 			if (it.typeName == TypeNames.String) {
 				addStatement("val %N = %N.getOrFail(%S)", it.varName, varName, it.name)
@@ -104,7 +104,7 @@ internal class RouteCodeBlock(
 		if (attributeModels.isEmpty()) return
 		val varName = getVarName("attributes")
 		addStatement("val %N = this.call.attributes", varName)
-		fileSpecBuilder.addImport(PackageNames.KTOR_UTIL, "AttributeKey")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_UTIL, "AttributeKey")
 		attributeModels.forEach {
 			if (it.isNullable) {
 				addStatement("val %N = %L.getOrNull(AttributeKey<%T>(%S))", it.varName, varName, it.typeName, it.name)
@@ -127,10 +127,10 @@ internal class RouteCodeBlock(
 		bodyModel: BodyModel
 	) {
 		if (bodyModel.isNullable) {
-			fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receiveNullable")
+			localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receiveNullable")
 			addStatement("val %N = this.call.receiveNullable<%T>()", bodyModel.varName, bodyModel.typeName)
 		} else {
-			fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receive")
+			localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receive")
 			addStatement("val %N = this.call.receive<%T>()", bodyModel.varName, bodyModel.typeName)
 		}
 	}
@@ -138,14 +138,14 @@ internal class RouteCodeBlock(
 	private fun CodeBlock.Builder.addFieldsCodeBlock(
 		fieldModels: List<FieldModel>
 	) {
-		fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receiveParameters")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receiveParameters")
 		val varName = getVarName("parameters")
 		addStatement("val %N = this.call.receiveParameters()", varName)
 		fieldModels.forEach {
 			when {
 				it.isNullable -> addStatement("val %N = %N[%S]", it.varName, varName, it.name)
 				else -> {
-					fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_UTIL, "getOrFail")
+					localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_UTIL, "getOrFail")
 					if (it.typeName == TypeNames.String) {
 						addStatement("val %N = %N.getOrFail(%S)", it.varName, varName, it.name)
 					} else {
@@ -159,8 +159,8 @@ internal class RouteCodeBlock(
 	private fun CodeBlock.Builder.addPartsCodeBlock(
 		partModels: List<PartModel>
 	) {
-		fileSpecBuilder.addImport(PackageNames.KTORFITX_SERVER_CORE, "extractParameters")
-		fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receiveMultipart")
+		localFileSpecBuilder.addImport(PackageNames.KTORFITX_SERVER_CORE, "extractParameters")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_REQUEST, "receiveMultipart")
 		multiPartParametersVarName = getVarName("parameters")
 		addStatement("val %N = this.call.receiveMultipart().extractParameters()", multiPartParametersVarName)
 		partModels.forEach {
@@ -214,12 +214,12 @@ internal class RouteCodeBlock(
 						addStatement("%N", varName)
 					}
 				}
-				fileSpecBuilder.addImport(PackageNames.KTOR_HTTP, "HttpStatusCode")
+				localFileSpecBuilder.addImport(PackageNames.KTOR_HTTP, "HttpStatusCode")
 				if (funModel.isReturnNullable) {
-					fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_RESPONSE, "respondNullable")
+					localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_RESPONSE, "respondNullable")
 					addStatement("this.call.respondNullable(HttpStatusCode.OK, %N)", varName)
 				} else {
-					fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_RESPONSE, "respond")
+					localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_RESPONSE, "respond")
 					addStatement("this.call.respond(HttpStatusCode.OK, %N)", varName)
 				}
 			}
@@ -233,7 +233,7 @@ internal class RouteCodeBlock(
 		block: CodeBlock.Builder.() -> Unit
 	) {
 		if (isTryCatch) {
-			fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_RESPONSE, "respondNullable")
+			localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_RESPONSE, "respondNullable")
 			beginControlFlow("try")
 			block()
 			nextControlFlow("catch (_: %T)", TypeNames.TimeoutCancellationException)
@@ -250,8 +250,8 @@ internal class RouteCodeBlock(
 		block: CodeBlock.Builder.() -> Unit
 	) {
 		if (timeoutModel != null) {
-			fileSpecBuilder.addImport(PackageNames.KOTLINX_COROUTINES, "withTimeout")
-			fileSpecBuilder.addImport("kotlin.time.Duration.Companion", timeoutModel.unit)
+			localFileSpecBuilder.addImport(PackageNames.KOTLINX_COROUTINES, "withTimeout")
+			localFileSpecBuilder.addImport("kotlin.time.Duration.Companion", timeoutModel.unit)
 			beginControlFlow("val %N = withTimeout(%L.%N)", varName, timeoutModel.value, timeoutModel.unit)
 			block()
 			endControlFlow()

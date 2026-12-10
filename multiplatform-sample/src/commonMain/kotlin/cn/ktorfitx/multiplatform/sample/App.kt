@@ -119,7 +119,7 @@ fun App() {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Versions.libraries.fastForEach { (name, version) ->
+                    Versions.libraries.fastForEach { [name, version] ->
                         LibVersionRow(name, version)
                     }
                 }
@@ -347,27 +347,35 @@ private fun generateHexagonalParticles(
 
 @Composable
 private fun FpsCounter(modifier: Modifier = Modifier) {
-    var fps by remember { mutableStateOf("0") }
+    var fps by remember { mutableStateOf("0.0") }
+
     LaunchedEffect(Unit) {
-        var lastWindowStart = 0L
+        var windowStartTimeNanos = 0L
         var frameCount = 0
+        val targetWindowNanos = 500_000_000L
 
         while (true) {
-            withFrameNanos { frameTime ->
-                if (lastWindowStart == 0L) {
-                    lastWindowStart = frameTime
+            withFrameNanos { frameTimeNanos ->
+                if (windowStartTimeNanos == 0L) {
+                    windowStartTimeNanos = frameTimeNanos
                     frameCount = 0
                     return@withFrameNanos
                 }
 
                 frameCount++
+                val elapsed = frameTimeNanos - windowStartTimeNanos
 
-                val elapsed = frameTime - lastWindowStart
-                if (elapsed >= 500_000_000L) {
-                    val fpsValue = frameCount * 2f
-                    fps = fpsValue.format(1)
+                if (elapsed >= targetWindowNanos) {
+                    // 正确FPS计算公式：帧数 / 秒数
+                    val seconds = elapsed / 1_000_000_000f
+                    val currentFps = frameCount / seconds
 
-                    lastWindowStart = frameTime
+                    // 简单限幅，防止异常时间戳算出离谱值
+                    val cappedFps = currentFps.coerceAtMost(240f)
+                    fps = cappedFps.format(1)
+
+                    // 重点：窗口起点使用当前帧时间，重置计数
+                    windowStartTimeNanos = frameTimeNanos
                     frameCount = 0
                 }
             }
@@ -396,14 +404,14 @@ private fun Float.format(digits: Int): String {
 
 private object Versions {
 
-    const val KTORFITX = "3.6.0-3.4.0"
+    const val KTORFITX = "3.6.2-3.4.1"
 
     val libraries = listOf(
-        "kotlin" to "2.4.21",
-        "ktor" to "2.6.0",
-        "ksp" to "2.3.12",
+        "kotlin" to "2.5.0",
+        "ktor" to "2.6.2",
+        "ksp" to "2.3.15",
         "kotlinpoet" to "2.4.0",
-        "compose" to "1.12.1",
-        "material3" to "1.12.0-alpha03"
+        "compose" to "1.13.0",
+        "material3" to "1.13.0"
     )
 }

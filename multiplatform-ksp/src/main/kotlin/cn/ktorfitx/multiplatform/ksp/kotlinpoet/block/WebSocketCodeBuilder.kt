@@ -1,6 +1,6 @@
 package cn.ktorfitx.multiplatform.ksp.kotlinpoet.block
 
-import cn.ktorfitx.common.ksp.util.builders.fileSpecBuilder
+import cn.ktorfitx.common.ksp.util.localFileSpecBuilder
 import cn.ktorfitx.common.ksp.util.expends.isWSOrWSS
 import cn.ktorfitx.multiplatform.ksp.constants.PackageNames
 import cn.ktorfitx.multiplatform.ksp.model.ClassModel
@@ -19,7 +19,7 @@ internal class WebSocketCodeBuilder(
 	private val parameterModels = funModel.parameterModels
 	
 	fun CodeBlock.Builder.buildCodeBlock() {
-		fileSpecBuilder.addImport(PackageNames.KTOR_WEBSOCKET, "webSocket")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_WEBSOCKET, "webSocket")
 		addStatement("this.config.httpClient.webSocket(")
 		indent()
 		if (classModel.apiUrl != null && !webSocketModel.url.url.isWSOrWSS()) {
@@ -52,14 +52,14 @@ internal class WebSocketCodeBuilder(
 	private fun CodeBlock.Builder.buildBearerAuth(
 		varName: String
 	) {
-		fileSpecBuilder.addImport(PackageNames.KTOR_REQUEST, "bearerAuth")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_REQUEST, "bearerAuth")
 		addStatement("%N?.let { this.bearerAuth(it) }", varName)
 	}
 	
 	private fun CodeBlock.Builder.buildTimeout(
 		timeoutModel: TimeoutModel
 	) {
-		fileSpecBuilder.addImport(PackageNames.KTOR_PLUGINS, "timeout")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_PLUGINS, "timeout")
 		beginControlFlow("this.timeout")
 		if (timeoutModel.requestTimeoutMillis != null) {
 			addStatement("this.requestTimeoutMillis = %LL", timeoutModel.requestTimeoutMillis)

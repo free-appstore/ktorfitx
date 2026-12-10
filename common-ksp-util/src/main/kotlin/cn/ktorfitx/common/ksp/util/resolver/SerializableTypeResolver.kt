@@ -2,6 +2,7 @@ package cn.ktorfitx.common.ksp.util.resolver
 
 import cn.ktorfitx.common.ksp.util.constants.TypeNames
 import cn.ktorfitx.common.ksp.util.expends.hasAnnotation
+import cn.ktorfitx.common.ksp.util.localResolver
 import com.google.devtools.ksp.getClassDeclarationByName
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.symbol.KSClassDeclaration
@@ -13,7 +14,7 @@ import com.squareup.kotlinpoet.ksp.toClassName
 private val serializableCache = mutableMapOf<String, Boolean>()
 
 fun TypeName.isSerializableType(
-	resolver: Resolver = safeResolver
+	resolver: Resolver = localResolver
 ): Boolean {
 	val className = when (this) {
 		is ClassName -> this

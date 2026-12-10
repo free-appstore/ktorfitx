@@ -28,6 +28,17 @@ class KtorfitxMultiplatformPlugin : Plugin<Project> {
 
     override fun apply(target: Project) = with(target) {
         val extension = target.extensions.create("ktorfitx", KtorfitxMultiplatformExtension::class.java)
+        extensions.getByType<KotlinMultiplatformExtension>().apply {
+            sourceSets.configureEach {
+                if (!name.endsWith("Main")) return@configureEach
+                val path = if (name in metadataSourceSetNames) {
+                    "generated/ksp/metadata/$name/kotlin"
+                } else {
+                    "generated/ksp/${name.removeSuffix("Main")}/$name/kotlin"
+                }
+                this.kotlin.srcDirs(layout.buildDirectory.dir(path))
+            }
+        }
         afterEvaluate {
             val language = extension.language.get()
             languageLocal.set(language)
@@ -57,16 +68,6 @@ class KtorfitxMultiplatformPlugin : Plugin<Project> {
                             implementation("multiplatform-mock", isDevelopmentMode)
                         }
                     }
-                }
-
-                val allNonSharedNames = sourceSets.mapNotNull { sourceSet ->
-                    sourceSet.name.takeIf { "Test" !in it && it != "commonMain" }
-                }
-
-                sourceSets.configureEach {
-                    if ("Test" in name) return@configureEach
-                    if (name in allNonSharedNames) return@configureEach
-                    this.kotlin.srcDir("build/generated/ksp/metadata/$name/kotlin")
                 }
             }
             dependencies {
@@ -128,6 +129,8 @@ class KtorfitxMultiplatformPlugin : Plugin<Project> {
         "desktopMain" to "commonMain",
         "webMain" to "commonMain"
     )
+
+    private val metadataSourceSetNames = sourceSetRelationMap.values.toSet()
 
     private fun getMiddleSourceSets(taskName: String): List<String> {
         if ("Test" in taskName) return emptyList()

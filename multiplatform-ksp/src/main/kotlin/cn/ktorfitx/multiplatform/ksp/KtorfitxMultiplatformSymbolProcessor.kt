@@ -1,10 +1,12 @@
 package cn.ktorfitx.multiplatform.ksp
 
 import cn.ktorfitx.common.ksp.util.check.ktorfitxCheck
+import cn.ktorfitx.common.ksp.util.constants.KotlinVersions
 import cn.ktorfitx.common.ksp.util.io.deleteDirectory
+import cn.ktorfitx.common.ksp.util.localKotlinVersion
+import cn.ktorfitx.common.ksp.util.localResolver
 import cn.ktorfitx.common.ksp.util.message.invoke
 import cn.ktorfitx.common.ksp.util.resolver.getCustomHttpMethodModels
-import cn.ktorfitx.common.ksp.util.resolver.safeResolver
 import cn.ktorfitx.multiplatform.ksp.constants.TypeNames
 import cn.ktorfitx.multiplatform.ksp.kotlinpoet.ApiKotlinPoet
 import cn.ktorfitx.multiplatform.ksp.message.MESSAGE_INTERFACE_MUST_BE_INTERFACE_BECAUSE_MARKED_API
@@ -12,6 +14,7 @@ import cn.ktorfitx.multiplatform.ksp.message.MESSAGE_INTERFACE_MUST_BE_PLACED_FI
 import cn.ktorfitx.multiplatform.ksp.message.MESSAGE_INTERFACE_NOT_SUPPORT_SEALED_MODIFIER
 import cn.ktorfitx.multiplatform.ksp.model.CustomHttpMethodModel
 import cn.ktorfitx.multiplatform.ksp.visitor.ApiVisitor
+import com.google.devtools.ksp.buildApiFeatures
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.Resolver
@@ -27,20 +30,29 @@ import java.io.File
 internal class KtorfitxMultiplatformSymbolProcessor(
     private val codeGenerator: CodeGenerator,
     private val sourceSetModel: SourceSetModel,
-    private val projectPath: String
+    private val projectPath: String,
+    private val kotlinVersion: KotlinVersion
 ) : SymbolProcessor {
 
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        safeResolver = resolver
+        localResolver = resolver
+        localKotlinVersion = kotlinVersion
+        val apiFeatures = buildApiFeatures {
+            this.enableBackingFields = kotlinVersion >= KotlinVersions.KOTLIN_2_4
+            this.enableContextParameters = kotlinVersion >= KotlinVersions.KOTLIN_2_4
+        }
         val customHttpMethods = resolver.getCustomHttpMethodModels(
             httpMethod = TypeNames.HttpMethod,
             defaultHttpMethods = TypeNames.httpMethods,
             parameterName = "url",
+            apiFeatures = apiFeatures,
             transform = ::CustomHttpMethodModel
         )
         resolver.getSymbolsWithAnnotation(TypeNames.Api.canonicalName)
             .filterIsInstance<KSClassDeclaration>()
-            .filter { it.validate(enableNewFeatures = true) }
+            .filter {
+                it.validate(apiFeatures = apiFeatures)
+            }
             .filter {
                 if (sourceSetModel !is MultiplatformSourceSetModel) return@filter true
                 if (sourceSetModel.isCommonMain) return@filter true

@@ -3,7 +3,8 @@ package cn.ktorfitx.server.ksp
 import cn.ktorfitx.common.ksp.util.check.ktorfitxCheck
 import cn.ktorfitx.common.ksp.util.message.invoke
 import cn.ktorfitx.common.ksp.util.resolver.getCustomHttpMethodModels
-import cn.ktorfitx.common.ksp.util.resolver.safeResolver
+import cn.ktorfitx.common.ksp.util.localKotlinVersion
+import cn.ktorfitx.common.ksp.util.localResolver
 import cn.ktorfitx.server.ksp.constants.TypeNames
 import cn.ktorfitx.server.ksp.kotlinpoet.RouteKotlinPoet
 import cn.ktorfitx.server.ksp.message.MESSAGE_FUNCTION_TOP_LEVEL_OR_OBJECT_ONLY
@@ -18,9 +19,10 @@ import com.google.devtools.ksp.symbol.*
 
 internal class KtorfitxServerSymbolProcessor(
 	private val codeGenerator: CodeGenerator,
+	private val kotlinVersion: KotlinVersion,
 	private val packageName: String,
 	private val fileName: String,
-	private val funName: String
+	private val funName: String,
 ) : SymbolProcessor {
 	
 	private var isProcessed = false
@@ -28,7 +30,8 @@ internal class KtorfitxServerSymbolProcessor(
 	override fun process(resolver: Resolver): List<KSAnnotated> {
 		if (isProcessed) return emptyList()
 		isProcessed = true
-		safeResolver = resolver
+		localResolver = resolver
+		localKotlinVersion = kotlinVersion
 		val customHttpMethodModels = resolver.getCustomHttpMethodModels(
 			httpMethod = TypeNames.HttpMethod,
 			defaultHttpMethods = TypeNames.httpMethodAnnotationTypes,

@@ -2,7 +2,7 @@ package cn.ktorfitx.server.ksp.kotlinpoet
 
 import cn.ktorfitx.common.ksp.util.builders.buildFileSpec
 import cn.ktorfitx.common.ksp.util.builders.buildFunSpec
-import cn.ktorfitx.common.ksp.util.builders.fileSpecBuilder
+import cn.ktorfitx.common.ksp.util.localFileSpecBuilder
 import cn.ktorfitx.common.ksp.util.message.invoke
 import cn.ktorfitx.server.ksp.constants.PackageNames
 import cn.ktorfitx.server.ksp.constants.TypeNames
@@ -20,7 +20,7 @@ internal class RouteKotlinPoet {
 		fileName: String,
 		funName: String
 	): FileSpec = buildFileSpec(packageName, fileName) {
-		fileSpecBuilder = this
+		localFileSpecBuilder = this
 		addFileComment(FILE_COMMENT(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))))
 		indent("\t")
 		val funSpec = getFunctionSpec(funName, funModels)
@@ -57,7 +57,7 @@ internal class RouteKotlinPoet {
 		if (funModel.authenticationModel != null) {
 			val configurations = funModel.authenticationModel.configurations
 			val strategy = funModel.authenticationModel.strategy
-			fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_AUTH, "authenticate")
+			localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_AUTH, "authenticate")
 			if (configurations.isEmpty() && strategy == TypeNames.AuthenticationStrategyFirstSuccessful) {
 				beginControlFlow("authenticate")
 			} else {
@@ -85,8 +85,8 @@ internal class RouteKotlinPoet {
 		httpRequestModel: HttpRequestModel
 	) {
 		if (httpRequestModel.isCustom) {
-			fileSpecBuilder.addImport(PackageNames.KTOR_HTTP, "HttpMethod")
-			fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_ROUTING, "route")
+			localFileSpecBuilder.addImport(PackageNames.KTOR_HTTP, "HttpMethod")
+			localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_ROUTING, "route")
 			beginControlFlow(
 				"""
 				route(
@@ -104,7 +104,7 @@ internal class RouteKotlinPoet {
 			endControlFlow()
 		} else {
 			val method = httpRequestModel.method.lowercase()
-			fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_ROUTING, method)
+			localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_ROUTING, method)
 			beginControlFlow(
 				"""
 				%N(
@@ -124,7 +124,7 @@ internal class RouteKotlinPoet {
 		funModel: FunModel,
 		webSocketRawModel: WebSocketRawModel
 	) {
-		fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_WEBSOCKET, "webSocketRaw")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_WEBSOCKET, "webSocketRaw")
 		addStatement("webSocketRaw(")
 		indent()
 		addStatement("path = %S%L,", webSocketRawModel.path, getRegexCode(funModel.regexModel))
@@ -142,7 +142,7 @@ internal class RouteKotlinPoet {
 		funModel: FunModel,
 		webSocketModel: WebSocketModel
 	) {
-		fileSpecBuilder.addImport(PackageNames.KTOR_SERVER_WEBSOCKET, "webSocket")
+		localFileSpecBuilder.addImport(PackageNames.KTOR_SERVER_WEBSOCKET, "webSocket")
 		addStatement("webSocket(")
 		indent()
 		addStatement("path = %S%L,", webSocketModel.path, getRegexCode(funModel.regexModel))
@@ -171,7 +171,7 @@ internal class RouteKotlinPoet {
 		val canonicalNames = funNameCanonicalNamesMap.getOrPut(funModel.funName) { mutableSetOf() }
 		if (canonicalNames.isEmpty()) {
 			canonicalNames += funModel.canonicalName
-			fileSpecBuilder.addImport(funModel.canonicalName, funModel.funName)
+			localFileSpecBuilder.addImport(funModel.canonicalName, funModel.funName)
 			return funModel.funName
 		}
 		if (funModel.canonicalName in canonicalNames) {
@@ -184,7 +184,7 @@ internal class RouteKotlinPoet {
 		} while (funName in funNameCanonicalNamesMap)
 		funNameCanonicalNamesMap[funName] = mutableSetOf(funModel.canonicalName)
 		val memberName = MemberName(funModel.canonicalName, funModel.funName, funModel.isExtension)
-		fileSpecBuilder.addAliasedImport(memberName, funName)
+		localFileSpecBuilder.addAliasedImport(memberName, funName)
 		return funName
 	}
 	

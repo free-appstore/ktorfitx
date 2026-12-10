@@ -8,6 +8,7 @@ import cn.ktorfitx.multiplatform.ksp.constants.TypeNames
 import cn.ktorfitx.multiplatform.ksp.message.*
 import cn.ktorfitx.multiplatform.ksp.model.*
 import cn.ktorfitx.multiplatform.ksp.visitor.resolver.*
+import com.google.devtools.ksp.buildApiFeatures
 import com.google.devtools.ksp.getDeclaredFunctions
 import com.google.devtools.ksp.getVisibility
 import com.google.devtools.ksp.symbol.KSClassDeclaration
@@ -24,7 +25,10 @@ import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
 
 internal object ApiVisitor : KSEmptyVisitor<List<CustomHttpMethodModel>, ClassModel>(
-    enableNewFeatures = true
+    apiFeatures = buildApiFeatures {
+        this.enableContextParameters = true
+        this.enableBackingFields = true
+    }
 ) {
 
     private val apiUrlRegex = "^\\S*[a-zA-Z0-9]+\\S*$".toRegex()

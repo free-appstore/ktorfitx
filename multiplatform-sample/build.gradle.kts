@@ -3,7 +3,6 @@ import cn.ktorfitx.build.gradle.supportPlatforms
 import cn.ktorfitx.common.gradle.plugin.KtorfitxLanguage
 import com.google.devtools.ksp.gradle.KspAATask
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
@@ -70,7 +69,6 @@ kotlin {
             }
         },
         wasmJs = {
-            @OptIn(ExperimentalWasmDsl::class)
             wasmJs {
                 outputModuleName = "sampleApp"
                 browser {
@@ -91,8 +89,8 @@ kotlin {
     )
 
     compilerOptions {
-        languageVersion = KotlinVersion.KOTLIN_2_4
-        apiVersion = KotlinVersion.KOTLIN_2_4
+        languageVersion = KotlinVersion.KOTLIN_2_5
+        apiVersion = KotlinVersion.KOTLIN_2_5
     }
 
     sourceSets {
@@ -104,12 +102,6 @@ kotlin {
             android = {
                 androidMain.dependencies {
                     implementation(libs.androidx.activity.compose)
-                }
-            },
-            desktop = {
-                val desktopMain = getByName("desktopMain")
-                desktopMain.dependencies {
-                    implementation(compose.desktop.currentOs)
                 }
             }
         )

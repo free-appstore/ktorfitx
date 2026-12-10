@@ -39,7 +39,6 @@ kotlin {
             macosArm64()
         },
         watchos = {
-            watchosArm32()
             watchosArm64()
             watchosSimulatorArm64()
             watchosDeviceArm64()
@@ -69,8 +68,8 @@ kotlin {
     )
 
     compilerOptions {
-        languageVersion = KotlinVersion.KOTLIN_2_4
-        apiVersion = KotlinVersion.KOTLIN_2_4
+        languageVersion = KotlinVersion.KOTLIN_2_5
+        apiVersion = KotlinVersion.KOTLIN_2_5
     }
 
     sourceSets {

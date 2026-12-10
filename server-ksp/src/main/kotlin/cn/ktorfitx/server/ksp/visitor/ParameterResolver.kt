@@ -34,7 +34,7 @@ internal fun KSFunctionDeclaration.getPrincipalModels(): List<PrincipalModel> {
 		val annotation = parameter.getKSAnnotationByType(TypeNames.Principal) ?: return@mapNotNull null
 		val varName = parameter.name!!.asString()
 		val type = parameter.type.resolve()
-		val typeName = type.toTypeName().asNotNullable()
+		val typeName = type.toTypeName().nullable(false)
 		val provider = annotation.getValueOrNull<String>("provider")?.takeIf { it.isNotBlank() }
 		PrincipalModel(varName, typeName, type.isMarkedNullable, provider)
 	}
@@ -46,7 +46,7 @@ internal fun KSFunctionDeclaration.getQueryModels(): List<QueryModel> {
 		val varName = parameter.name!!.asString()
 		val name = annotation.getValueOrNull<String>("name")?.takeIf { it.isNotBlank() } ?: varName
 		val type = parameter.type.resolve()
-		val typeName = type.toTypeName().asNotNullable()
+		val typeName = type.toTypeName().nullable(false)
 		if (type.isMarkedNullable) {
 			ktorfitxCheck(typeName == TypeNames.String, parameter) {
 				MESSAGE_PARAMETER_NULLABLE_ONLY_STRING(simpleName, parameter.name!!)
@@ -133,7 +133,7 @@ private fun KSFunctionDeclaration.getBodyModel(): BodyModel {
 	val parameter = filters.single()
 	val varName = parameter.name!!.asString()
 	val type = parameter.type.resolve()
-	val typeName = type.toTypeName().asNotNullable()
+	val typeName = type.toTypeName().nullable(false)
 	ktorfitxCheck(typeName.isSerializableType(), parameter) {
 		MESSAGE_PARAMETER_TYPE_NOT_MEET_SERIALIZATION_REQUIREMENTS(simpleName, varName)
 	}
@@ -147,7 +147,7 @@ private fun KSFunctionDeclaration.getFieldModels(): FieldModels {
 		val annotation = parameter.getKSAnnotationByType(TypeNames.Field)!!
 		val name = annotation.getValueOrNull<String>("name")?.takeIf { it.isNotBlank() } ?: varName
 		val type = parameter.type.resolve()
-		val typeName = type.toTypeName().asNotNullable()
+		val typeName = type.toTypeName().nullable(false)
 		if (type.isMarkedNullable) {
 			ktorfitxCheck(typeName == TypeNames.String, parameter) {
 				MESSAGE_PARAMETER_NULLABLE_ONLY_STRING(simpleName, varName)
@@ -200,7 +200,7 @@ private fun KSFunctionDeclaration.getPartModels(): PartModels {
 		partForms.map { parameter ->
 			val varName = parameter.name!!.asString()
 			val type = parameter.type.resolve()
-			val typeName = type.toTypeName().asNotNullable()
+			val typeName = type.toTypeName().nullable(false)
 			val annotation = parameter.getKSAnnotationByType(config.annotation)!!
 			val name = annotation.getValueOrNull<String>("name")?.takeIf { it.isNotBlank() } ?: varName
 			ktorfitxCheck(name !in names, parameter) {
@@ -273,7 +273,7 @@ internal fun KSFunctionDeclaration.getAttributeModels(): List<AttributeModel> {
 	return this.parameters.mapNotNull { parameter ->
 		val annotation = parameter.getKSAnnotationByType(TypeNames.Attribute) ?: return@mapNotNull null
 		val type = parameter.type.resolve()
-		val typeName = type.toTypeName().asNotNullable()
+		val typeName = type.toTypeName().nullable(false)
 		val varName = parameter.name!!.asString()
 		val name = annotation.getValueOrNull<String>("name")?.takeIf { it.isNotBlank() } ?: varName
 		AttributeModel(name, varName, typeName, type.isMarkedNullable)

@@ -2,7 +2,7 @@ package cn.ktorfitx.multiplatform.sample.api
 
 import cn.ktorfitx.multiplatform.annotation.Api
 import cn.ktorfitx.multiplatform.annotation.GET
-import cn.ktorfitx.multiplatform.cn.ktorfitx.multiplatform.sample.api.impls.appleMainApi
+import cn.ktorfitx.multiplatform.sample.api.impls.appleMainApi
 import cn.ktorfitx.multiplatform.sample.http.defaultKtorfitx
 
 @Api

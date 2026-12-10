@@ -7,6 +7,7 @@ import cn.ktorfitx.common.ksp.util.resolver.isSerializableType
 import cn.ktorfitx.server.ksp.constants.TypeNames
 import cn.ktorfitx.server.ksp.message.*
 import cn.ktorfitx.server.ksp.model.*
+import com.google.devtools.ksp.buildApiFeatures
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
@@ -16,7 +17,10 @@ import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
 
 internal class RouteVisitor : KSEmptyVisitor<List<CustomHttpMethodModel>, FunModel>(
-    enableNewFeatures = true
+    apiFeatures = buildApiFeatures {
+        this.enableContextParameters = true
+        this.enableBackingFields = true
+    }
 ) {
 
     override fun visitFunctionDeclaration(
@@ -92,9 +96,7 @@ internal class RouteVisitor : KSEmptyVisitor<List<CustomHttpMethodModel>, FunMod
         ktorfitxCheck(dataList.size == 1, this) {
             MESSAGE_FUNCTION_NOT_ALLOW_ADDING_MULTIPLE_REQUEST_TYPES_SIMULTANEOUSLY(simpleName)
         }
-        val data = dataList.single()
-        val className = data.first
-        val annotation = data.second
+        val [className, annotation] = dataList.single()
         val path = this.parseFullPath(annotation)
         val isExtension = this.extensionReceiver != null
         return when (className) {

@@ -22,8 +22,8 @@ kotlin {
 	
 	compilerOptions {
 		jvmTarget = JvmTarget.JVM_21
-		apiVersion = KotlinVersion.KOTLIN_2_4
-		languageVersion = KotlinVersion.KOTLIN_2_4
+		apiVersion = KotlinVersion.KOTLIN_2_5
+		languageVersion = KotlinVersion.KOTLIN_2_5
 	}
 }
 

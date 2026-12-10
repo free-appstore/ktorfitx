@@ -1,5 +1,4 @@
 import cn.ktorfitx.build.gradle.supportPlatforms
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
@@ -40,7 +39,6 @@ kotlin {
             macosArm64()
         },
         watchos = {
-            watchosArm32()
             watchosArm64()
             watchosSimulatorArm64()
             watchosDeviceArm64()
@@ -62,7 +60,6 @@ kotlin {
             }
         },
         wasmJs = {
-            @OptIn(ExperimentalWasmDsl::class)
             wasmJs {
                 browser()
             }
@@ -70,8 +67,8 @@ kotlin {
     )
 
     compilerOptions {
-        languageVersion = KotlinVersion.KOTLIN_2_4
-        apiVersion = KotlinVersion.KOTLIN_2_4
+        languageVersion = KotlinVersion.KOTLIN_2_5
+        apiVersion = KotlinVersion.KOTLIN_2_5
     }
 }
 
