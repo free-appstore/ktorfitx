@@ -33,7 +33,6 @@ fun DependencyHandlerScope.ksp(path: String, isDevelopmentMode: Property<Boolean
 
 fun DependencyHandler.add(configurationName: String, path: String, isDevelopmentMode: Property<Boolean>): Dependency? {
     return if (isDevelopmentMode.get()) {
-        @Suppress("UnstableApiUsage")
         this.add(configurationName, project(":$path"))
     } else {
         this.add(configurationName, "${KtorfitxConstrants.GROUP_NAME}:$path:${KtorfitxVersions.KTORFITX}")

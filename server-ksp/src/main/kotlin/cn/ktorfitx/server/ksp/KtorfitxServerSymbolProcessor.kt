@@ -1,6 +1,7 @@
 package cn.ktorfitx.server.ksp
 
 import cn.ktorfitx.common.ksp.util.check.ktorfitxCheck
+import cn.ktorfitx.common.ksp.util.constants.KotlinVersions
 import cn.ktorfitx.common.ksp.util.message.invoke
 import cn.ktorfitx.common.ksp.util.resolver.getCustomHttpMethodModels
 import cn.ktorfitx.common.ksp.util.localKotlinVersion
@@ -11,6 +12,7 @@ import cn.ktorfitx.server.ksp.message.MESSAGE_FUNCTION_TOP_LEVEL_OR_OBJECT_ONLY
 import cn.ktorfitx.server.ksp.model.CustomHttpMethodModel
 import cn.ktorfitx.server.ksp.model.FunModel
 import cn.ktorfitx.server.ksp.visitor.RouteVisitor
+import com.google.devtools.ksp.buildApiFeatures
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.Resolver
@@ -32,11 +34,16 @@ internal class KtorfitxServerSymbolProcessor(
 		isProcessed = true
 		localResolver = resolver
 		localKotlinVersion = kotlinVersion
+		val apiFeatures = buildApiFeatures {
+			this.enableBackingFields = kotlinVersion >= KotlinVersions.KOTLIN_2_4
+			this.enableContextParameters = kotlinVersion >= KotlinVersions.KOTLIN_2_4
+		}
 		val customHttpMethodModels = resolver.getCustomHttpMethodModels(
 			httpMethod = TypeNames.HttpMethod,
 			defaultHttpMethods = TypeNames.httpMethodAnnotationTypes,
 			parameterName = "path",
-			transform = ::CustomHttpMethodModel
+			transform = ::CustomHttpMethodModel,
+			apiFeatures = apiFeatures
 		)
 		val funModels = resolver.getFunModels(customHttpMethodModels)
 		generateRouteFile(funModels)

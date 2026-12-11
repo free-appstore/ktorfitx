@@ -3,10 +3,10 @@ package cn.ktorfitx.multiplatform.ksp
 import cn.ktorfitx.common.ksp.util.check.ktorfitxCheck
 import cn.ktorfitx.common.ksp.util.constants.KotlinVersions
 import cn.ktorfitx.common.ksp.util.io.deleteDirectory
-import cn.ktorfitx.common.ksp.util.localKotlinVersion
-import cn.ktorfitx.common.ksp.util.localResolver
 import cn.ktorfitx.common.ksp.util.message.invoke
 import cn.ktorfitx.common.ksp.util.resolver.getCustomHttpMethodModels
+import cn.ktorfitx.common.ksp.util.localKotlinVersion
+import cn.ktorfitx.common.ksp.util.localResolver
 import cn.ktorfitx.multiplatform.ksp.constants.TypeNames
 import cn.ktorfitx.multiplatform.ksp.kotlinpoet.ApiKotlinPoet
 import cn.ktorfitx.multiplatform.ksp.message.MESSAGE_INTERFACE_MUST_BE_INTERFACE_BECAUSE_MARKED_API

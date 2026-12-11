@@ -1,4 +1,4 @@
-# KtorfitX 3.6.0-3.4.0
+# KtorfitX 3.6.2-3.4.1
 
 [![Maven](https://img.shields.io/badge/Maven-Central-download.svg)](https://central.sonatype.com/search?q=cn.ktorfitx:multiplatform-core)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://annotation-engine.github.io/ktorfitx-document/index_md.html)
@@ -18,11 +18,11 @@ http://annotation-engine.github.io/ktorfitx-document/start.html
 
 ## 版本说明
 
-Kotlin `2.4.21`
+Kotlin `2.5.0`
 
-Ktor `3.6.0`
+Ktor `3.6.2`
 
-KSP `2.3.12`
+KSP `2.3.15`
 
 KotlinPoet `2.4.0`
 
